@@ -184,6 +184,9 @@ pub fn fmt_size(b: u64) -> String {
 }
 
 fn open_in_explorer(p: &Path) {
+    if crate::demo::active() {
+        return;
+    }
     let mut cmd = Command::new("explorer.exe");
     if p.is_file() {
         cmd.raw_arg(format!("/select,\"{}\"", p.display()));
@@ -194,6 +197,9 @@ fn open_in_explorer(p: &Path) {
 }
 
 fn open_uri(uri: &str) {
+    if crate::demo::active() {
+        return;
+    }
     let _ = Command::new("explorer.exe").arg(uri).spawn();
 }
 
@@ -528,7 +534,8 @@ impl AppWeight {
         let (tx, rx) = mpsc::channel();
         let pp = p.clone();
         std::thread::spawn(move || {
-            let _ = tx.send(scan::run(&pp));
+            let r = if crate::demo::active() { crate::demo::run_scan(&pp) } else { scan::run(&pp) };
+            let _ = tx.send(r);
         });
         self.scan = Some((rx, p));
     }
@@ -538,7 +545,7 @@ impl AppWeight {
             .project_root
             .split(';')
             .map(|s| PathBuf::from(s.trim().trim_matches('"')))
-            .filter(|p| p.is_dir())
+            .filter(|p| p.is_dir() || (crate::demo::active() && !p.as_os_str().is_empty()))
             .collect();
         if roots.is_empty() {
             return;
@@ -547,7 +554,12 @@ impl AppWeight {
         let (tx, rx) = mpsc::channel();
         let pp = p.clone();
         std::thread::spawn(move || {
-            let _ = tx.send(scan::projects::scan(roots, &pp));
+            let items = if crate::demo::active() {
+                crate::demo::run_projects(&roots[0], &pp)
+            } else {
+                scan::projects::scan(roots, &pp)
+            };
+            let _ = tx.send(items);
         });
         self.proj = Some((rx, p));
     }

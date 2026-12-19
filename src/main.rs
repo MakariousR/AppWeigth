@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app;
+mod demo;
 mod knowledge;
 mod model;
 mod scan;
@@ -53,6 +54,10 @@ fn main() -> eframe::Result {
         let out = std::path::PathBuf::from(args.get(2).cloned().unwrap_or_else(|| "appweight-report.txt".into()));
         report(args.get(3).and_then(|s| s.parse().ok()).unwrap_or(60), &out);
         return Ok(());
+    }
+    // `appweight --demo`: made-up data for screen recordings; nothing real is shown.
+    if args.iter().any(|a| a == "--demo") {
+        demo::enable();
     }
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()

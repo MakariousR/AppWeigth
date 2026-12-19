@@ -11,6 +11,12 @@ target\release\appweight.exe
 
 Run as administrator for more complete numbers (other users' folders, protected system folders).
 
+Demo mode with made-up data (for screenshots and screen recordings; nothing from your disk is shown):
+
+```
+appweight.exe --demo
+```
+
 Text report without the window:
 
 ```
