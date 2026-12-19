@@ -35,3 +35,7 @@ appweight.exe --report report.txt [N] [project-folder]
 - Symlinks and junctions are not followed. OneDrive online-only files count as 0 bytes.
 - WinSxS is overstated because of hard links.
 - When a program's folder is unknown, its size is the one the installer reported, shown with `≈`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
