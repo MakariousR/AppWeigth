@@ -464,6 +464,13 @@ fn drive_card(ui: &mut Ui, d: &Drive) {
     });
 }
 
+/// The app icon as a texture for the sidebar logo.
+fn load_logo(ctx: &egui::Context) -> Option<egui::TextureHandle> {
+    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon-128.png")).ok()?;
+    let img = egui::ColorImage::from_rgba_unmultiplied([icon.width as usize, icon.height as usize], &icon.rgba);
+    Some(ctx.load_texture("logo", img, egui::TextureOptions::LINEAR))
+}
+
 // ───────────────────────────── app state ─────────────────────────────
 
 #[derive(Clone, Copy, PartialEq)]
@@ -492,6 +499,7 @@ pub struct AppWeight {
     hide_small: bool,
     sort: SortCol,
     selected: Option<usize>,
+    logo: Option<egui::TextureHandle>,
 }
 
 impl AppWeight {
@@ -509,6 +517,7 @@ impl AppWeight {
             hide_small: true,
             sort: SortCol::Size,
             selected: None,
+            logo: load_logo(&cc.egui_ctx),
         };
         s.start_scan();
         s
@@ -625,9 +634,16 @@ impl AppWeight {
 
     fn sidebar(&mut self, ui: &mut Ui) {
         ui.horizontal(|ui| {
-            let (r, _) = ui.allocate_exact_size(vec2(36.0, 36.0), Sense::hover());
-            ui.painter().rect_filled(r, 10.0, ACCENT);
-            ui.painter().text(r.center() + vec2(0.0, 1.0), Align2::CENTER_CENTER, I_DRIVE, FontId::proportional(17.0), Color32::WHITE);
+            let (r, _) = ui.allocate_exact_size(vec2(38.0, 38.0), Sense::hover());
+            match &self.logo {
+                Some(tex) => {
+                    let uv = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+                    ui.painter().image(tex.id(), r, uv, Color32::WHITE);
+                }
+                None => {
+                    ui.painter().rect_filled(r, 10.0, ACCENT);
+                }
+            }
             ui.add_space(2.0);
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = 0.0;
